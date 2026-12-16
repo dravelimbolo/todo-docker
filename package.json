@@ -1,0 +1,20 @@
+{
+  "name": "todo-docker",
+  "version": "1.0.0",
+  "description": "Petit projet CRUD (liste de tâches) pour apprendre Docker",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}
