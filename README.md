@@ -1033,10 +1033,10 @@ Les règles du système :
 
 - **Les jetons sont la seule source des valeurs.** Aucune couleur ni aucun espacement n'est écrit en dur dans une feuille de style de composant.
 - **Espacements** : 4, 8, 12, 16, 24, 32, 48. Rien d'autre.
-- **Typographie** : une seule police, Inter, servie par l'application (aucun appel à un site extérieur). Cinq tailles : 12, 14, 16, 20, 28.
+- **Typographie** : une seule police, Inter, servie par l'application (aucun appel à un site extérieur). Cinq tailles : 14, 16, 18, 22, 32.
 - **Formes** : arrondis de 4 et 6 px, bordures d'un pixel, une seule ombre très légère. Pas de dégradé.
 - **Boutons** : une forme, quatre rangs (principal, secondaire, de ligne, suppression). Un seul bouton principal par écran.
-- **Taille des commandes** : 40 px avec une souris, 48 px sur un écran tactile (`@media (pointer: coarse)`).
+- **Taille des commandes** : 44 px avec une souris, 48 px sur un écran tactile (`@media (pointer: coarse)`).
 
 ### Les contrastes mesurés
 

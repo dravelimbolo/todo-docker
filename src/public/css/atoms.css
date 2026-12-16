@@ -3,8 +3,8 @@
 /* ---- Icône ---- */
 .icon {
   flex: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;
@@ -54,7 +54,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 2px var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
@@ -64,7 +64,7 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.badge .icon { width: 12px; height: 12px; stroke-width: 2.25; }
+.badge .icon { width: 14px; height: 14px; stroke-width: 2.25; }
 .badge-todo { border-color: var(--color-accent); background: var(--color-tint); color: var(--color-primary); }
 .badge-done { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
 

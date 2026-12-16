@@ -1,7 +1,7 @@
 /* Molécules : quelques atomes assemblés pour un seul usage. */
 
 /* ---- Champ de formulaire : libellé, saisie, aide, erreur ---- */
-.field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 
 /* ---- Chiffre clé ---- */
 .stat {
@@ -64,7 +64,7 @@
 .tab:hover { color: var(--color-primary); }
 .tab[aria-current="true"] { border-bottom-color: var(--color-accent); color: var(--color-primary); }
 .tab-count {
-  min-width: 24px;
+  min-width: 28px;
   padding: 0 var(--space-1);
   border-radius: var(--radius-sm);
   background: var(--color-bg);
