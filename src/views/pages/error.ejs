@@ -1,0 +1,12 @@
+<%- include('../templates/dashboard-start') %>
+
+<section class="panel panel-narrow">
+  <div class="panel-body">
+    <p class="error-text"><%- include('../atoms/icon', { name: 'alert' }) %><span>Erreur : <%= message %></span></p>
+    <div class="form-actions">
+      <%- include('../atoms/button', { label: 'Revenir à la liste des tâches', variant: 'secondary', size: 'md', icon: 'back', href: '/todos', type: null }) %>
+    </div>
+  </div>
+</section>
+
+<%- include('../templates/dashboard-end') %>

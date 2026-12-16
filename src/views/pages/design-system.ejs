@@ -1,0 +1,71 @@
+<%- include('../templates/dashboard-start') %>
+
+<section class="panel" aria-labelledby="ds-colors">
+  <div class="panel-head"><h2 id="ds-colors" class="panel-title">Jetons : couleurs</h2><p class="help">Chaque couleur a un rôle. Les feuilles de style n'utilisent que ces variables.</p></div>
+  <div class="panel-body">
+    <div class="ds-grid">
+      <% colors.forEach((color) => { %>
+        <%- include('../molecules/swatch', { token: color.token, role: color.role }) %>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="ds-type">
+  <div class="panel-head"><h2 id="ds-type" class="panel-title">Jetons : typographie et espacements</h2><p class="help">Une seule police, Inter. Les espacements suivent une échelle en base 4.</p></div>
+  <div class="panel-body">
+    <p class="ds-type-xl">Titre de page, 28 px</p>
+    <p class="ds-type-lg">Titre de section, 20 px</p>
+    <p class="ds-type-md">Texte mis en avant, 16 px</p>
+    <p>Texte courant, 14 px</p>
+    <p class="help">Aide et légende, 12 px</p>
+    <p class="overline">Surtitre, 12 px en capitales</p>
+    <% spaces.forEach((space) => { %>
+      <div class="ds-space"><span class="ds-space-bar" style="width: <%= space %>px"></span><span class="help"><%= space %> px</span></div>
+    <% }) %>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="ds-atoms">
+  <div class="panel-head"><h2 id="ds-atoms" class="panel-title">Atomes</h2><p class="help">Les plus petites pièces : bouton, étiquette, champ, icône.</p></div>
+  <div class="panel-body">
+    <p class="overline">Boutons</p>
+    <div class="ds-row">
+      <%- include('../atoms/button', { label: 'Action principale', variant: 'primary', size: 'md', icon: 'plus', href: null, type: 'button' }) %>
+      <%- include('../atoms/button', { label: 'Action secondaire', variant: 'secondary', size: 'md', icon: null, href: null, type: 'button' }) %>
+      <%- include('../atoms/button', { label: 'Action de ligne', variant: 'ghost', size: 'sm', icon: 'pencil', href: null, type: 'button' }) %>
+      <%- include('../atoms/button', { label: 'Supprimer', variant: 'danger', size: 'sm', icon: 'trash', href: null, type: 'button' }) %>
+    </div>
+    <p class="overline">Étiquettes</p>
+    <div class="ds-row">
+      <%- include('../atoms/badge', { label: 'À faire', tone: 'todo' }) %>
+      <%- include('../atoms/badge', { label: 'Faite', tone: 'done' }) %>
+    </div>
+    <p class="overline">Icônes</p>
+    <div class="ds-row">
+      <% icons.forEach((name) => { %>
+        <span class="ds-row"><%- include('../atoms/icon', { name }) %><span class="help"><%= name %></span></span>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="ds-molecules">
+  <div class="panel-head"><h2 id="ds-molecules" class="panel-title">Molécules</h2><p class="help">Quelques atomes assemblés pour un seul usage.</p></div>
+  <div class="panel-body">
+    <p class="overline">Champ de formulaire</p>
+    <div class="ds-grid">
+      <%- include('../molecules/form-field', { id: 'ds-ok', name: 'ds-ok', label: 'Champ normal', value: 'Acheter du pain', maxlength: 120, help: '120 caractères au maximum.', error: null }) %>
+      <%- include('../molecules/form-field', { id: 'ds-ko', name: 'ds-ko', label: 'Champ en erreur', value: '', maxlength: 120, help: '120 caractères au maximum.', error: 'Le titre est obligatoire.' }) %>
+    </div>
+    <p class="overline">Chiffre clé</p>
+    <dl class="ds-grid">
+      <%- include('../molecules/stat', { label: 'À faire', value: 3, hint: 'en attente', percent: null }) %>
+      <%- include('../molecules/stat', { label: 'Avancement', value: '25 %', hint: '1 sur 4', percent: 25 }) %>
+    </dl>
+    <p class="overline">Onglets de filtre</p>
+    <%- include('../molecules/filter-tabs', { label: 'Exemple de filtres', items: [{ label: 'Toutes', href: '#ds-molecules', count: 4, active: true }, { label: 'À faire', href: '#ds-molecules', count: 3, active: false }] }) %>
+  </div>
+</section>
+
+<%- include('../templates/dashboard-end') %>

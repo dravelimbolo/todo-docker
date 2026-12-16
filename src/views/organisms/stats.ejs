@@ -1,0 +1,10 @@
+<% /* Organisme : la rangée de chiffres clés. Paramètre : summary { total, done, remaining, percent }. */ %>
+<section aria-labelledby="stats-title">
+  <h2 id="stats-title" class="visually-hidden">Chiffres clés</h2>
+  <dl class="stats">
+    <%- include('../molecules/stat', { label: 'Total', value: summary.total, hint: 'tâches enregistrées', percent: null }) %>
+    <%- include('../molecules/stat', { label: 'À faire', value: summary.remaining, hint: 'en attente', percent: null }) %>
+    <%- include('../molecules/stat', { label: 'Faites', value: summary.done, hint: 'terminées', percent: null }) %>
+    <%- include('../molecules/stat', { label: 'Avancement', value: summary.percent + ' %', hint: summary.done + ' sur ' + summary.total, percent: summary.percent }) %>
+  </dl>
+</section>

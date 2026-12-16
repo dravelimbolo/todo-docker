@@ -1,0 +1,2 @@
+<% /* Molécule : un lien de navigation, icône et libellé. Paramètres : label, href, icon, active. */ %>
+<a class="nav-item" href="<%= href %>"<% if (active) { %> aria-current="page"<% } %>><%- include('../atoms/icon', { name: icon }) %><span><%= label %></span></a>

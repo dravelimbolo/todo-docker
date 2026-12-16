@@ -1,0 +1,41 @@
+/* Gabarit : la disposition d'une page, sans son contenu. */
+
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+.app-main { flex: 1; min-width: 0; }
+.app-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-12);
+}
+
+/* Téléphone : la barre latérale devient une barre du haut, la navigation passe en ligne. */
+@media (max-width: 899px) {
+  .sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+  .sidebar-nav { flex-direction: row; }
+  .sidebar .overline { display: none; }
+  .nav-item { border-left: 0; border-bottom: 3px solid transparent; }
+  .nav-item[aria-current="page"] { border-bottom-color: var(--color-on-primary); }
+}
+
+/* Tablette. */
+@media (min-width: 720px) {
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+  .todo-add { flex-direction: row; align-items: flex-start; }
+  .todo-add .field { flex: 1; }
+  .todo-add .btn { margin-top: var(--space-6); }
+  .panel-head, .panel-body { padding: var(--space-4) var(--space-6); }
+  .panel-tabs { padding: 0 var(--space-4); }
+  .todo-table th, .todo-table td { padding-left: var(--space-6); padding-right: var(--space-6); }
+}
+
+/* Ordinateur : barre latérale fixe à gauche, contenu à droite. */
+@media (min-width: 900px) {
+  .app { flex-direction: row; }
+  .sidebar { position: sticky; top: 0; flex: none; width: var(--sidebar-width); height: 100vh; padding: var(--space-6) var(--space-4); }
+  .sidebar-foot { display: block; margin-top: auto; }
+  .app-content { padding: var(--space-8) var(--space-8) var(--space-12); }
+}

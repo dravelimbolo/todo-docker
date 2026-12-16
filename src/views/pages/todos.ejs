@@ -1,0 +1,7 @@
+<%- include('../templates/dashboard-start') %>
+
+<%- include('../organisms/stats', { summary }) %>
+<%- include('../organisms/todo-add', { title, error, titleMax }) %>
+<%- include('../organisms/todo-table', { todos, filters, emptyMessage }) %>
+
+<%- include('../templates/dashboard-end') %>

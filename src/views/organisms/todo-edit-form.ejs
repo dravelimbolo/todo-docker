@@ -1,0 +1,13 @@
+<% /* Organisme : le formulaire de modification. Paramètres : todo, title, error, titleMax. */ %>
+<section class="panel panel-narrow" aria-labelledby="edit-title">
+  <div class="panel-head">
+    <h2 id="edit-title" class="panel-title">Titre de la tâche</h2>
+  </div>
+  <form class="panel-body" method="post" action="/todos/<%= todo.id %>">
+    <%- include('../molecules/form-field', { id: 'title', name: 'title', label: 'Nouveau titre', value: title, maxlength: titleMax, help: titleMax + ' caractères au maximum.', error }) %>
+    <div class="form-actions">
+      <%- include('../atoms/button', { label: 'Enregistrer le titre', variant: 'primary', size: 'md', icon: 'check', href: null, type: 'submit' }) %>
+      <%- include('../atoms/button', { label: 'Annuler', variant: 'secondary', size: 'md', icon: null, href: '/todos', type: null }) %>
+    </div>
+  </form>
+</section>

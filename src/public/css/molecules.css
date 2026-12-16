@@ -1,0 +1,82 @@
+/* Molécules : quelques atomes assemblés pour un seul usage. */
+
+/* ---- Champ de formulaire : libellé, saisie, aide, erreur ---- */
+.field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+
+/* ---- Chiffre clé ---- */
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+.stat-value {
+  color: var(--color-primary);
+  font-size: var(--text-xl);
+  line-height: var(--leading-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.stat-hint { color: var(--color-text-muted); font-size: var(--text-xs); line-height: var(--leading-xs); }
+.stat .progress { margin-top: var(--space-2); }
+
+/* ---- Lien de navigation ---- */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-left: 3px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-on-primary-muted);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--transition), color var(--transition);
+}
+.nav-item:hover { background: rgba(255, 255, 255, 0.08); color: var(--color-on-primary); }
+.nav-item[aria-current="page"] {
+  border-left-color: var(--color-on-primary);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+/* ---- Onglets de filtre ---- */
+.tabs { display: flex; gap: var(--space-1); overflow-x: auto; }
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tab:hover { color: var(--color-primary); }
+.tab[aria-current="true"] { border-bottom-color: var(--color-accent); color: var(--color-primary); }
+.tab-count {
+  min-width: 24px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  line-height: var(--leading-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.tab[aria-current="true"] .tab-count { background: var(--color-tint); color: var(--color-primary); }
+
+/* ---- Échantillon de couleur (page du système de design) ---- */
+.swatch { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.swatch-color { flex: none; width: 40px; height: 40px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+.swatch-name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--text-xs); line-height: var(--leading-xs); overflow-wrap: anywhere; }

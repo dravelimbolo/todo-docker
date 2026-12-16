@@ -1,0 +1,22 @@
+<% /* Gabarit : le haut de toutes les pages. Paramètres : pageTitle, pageSubtitle, activeNav. */ %>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A3C6E">
+  <title><%= pageTitle %> · Todo Docker</title>
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/atoms.css">
+  <link rel="stylesheet" href="/css/molecules.css">
+  <link rel="stylesheet" href="/css/organisms.css">
+  <link rel="stylesheet" href="/css/templates.css">
+</head>
+<body>
+  <div class="app">
+    <%- include('../organisms/sidebar', { activeNav }) %>
+    <main class="app-main">
+      <div class="app-content">
+        <%- include('../organisms/page-header', { pageTitle, pageSubtitle }) %>

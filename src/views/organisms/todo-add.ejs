@@ -1,0 +1,12 @@
+<% /* Organisme : le formulaire d'ajout. Paramètres : title, error, titleMax. */ %>
+<section class="panel" aria-labelledby="add-title">
+  <div class="panel-head">
+    <h2 id="add-title" class="panel-title">Nouvelle tâche</h2>
+  </div>
+  <form class="panel-body" method="post" action="/todos">
+    <div class="todo-add">
+      <%- include('../molecules/form-field', { id: 'title', name: 'title', label: 'Titre de la tâche', value: title, maxlength: titleMax, help: titleMax + ' caractères au maximum.', error }) %>
+      <%- include('../atoms/button', { label: 'Ajouter la tâche', variant: 'primary', size: 'md', icon: 'plus', href: null, type: 'submit' }) %>
+    </div>
+  </form>
+</section>

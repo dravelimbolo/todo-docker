@@ -1,0 +1,47 @@
+# Deux conteneurs qui travaillent ensemble : l'application et sa base de données.
+
+services:
+  # La base de données PostgreSQL (image officielle, rien à construire).
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-todo}
+      POSTGRES_USER: ${POSTGRES_USER:-todo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-todo_secret}
+    volumes:
+      # Volume nommé : les données survivent à la suppression du conteneur.
+      - db_data:/var/lib/postgresql/data
+      # Montage de fichier : le script qui crée la table au premier démarrage.
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-todo} -d ${POSTGRES_DB:-todo}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # L'application Node.js (image construite avec le Dockerfile).
+  app:
+    build: .
+    # node --watch redémarre le serveur à chaque fichier modifié (confort de développement).
+    command: ["node", "--watch", "src/server.js"]
+    ports:
+      # port de ta machine : port du conteneur
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      # "db" est le nom du service ci-dessus : sur le réseau Docker, c'est son adresse.
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-todo}
+      DB_USER: ${POSTGRES_USER:-todo}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-todo_secret}
+    volumes:
+      # Montage de dossier : ton code est visible dans le conteneur, sans reconstruire l'image.
+      - ./src:/app/src
+    depends_on:
+      db:
+        # On attend que la base réponde vraiment, pas seulement que son conteneur existe.
+        condition: service_healthy
+
+volumes:
+  db_data:

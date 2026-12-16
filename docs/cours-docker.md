@@ -1,0 +1,806 @@
+# Cours : apprendre Docker avec Todo Docker
+
+[Retour au README](../README.md)
+
+Une liste de tâches (créer, lire, modifier, supprimer) écrite en **Node.js + Express**, avec une base **PostgreSQL**, le tout lancé par **Docker**.
+
+Le projet est volontairement petit : le but est de comprendre Docker, pas l'application.
+
+## Sommaire
+
+1. [Démarrer en 2 minutes](#1-démarrer-en-2-minutes)
+2. [Pourquoi Docker ?](#2-pourquoi-docker-)
+3. [Les notions, avec des images de la vraie vie](#3-les-notions-avec-des-images-de-la-vraie-vie)
+4. [Le Dockerfile, ligne par ligne](#4-le-dockerfile-ligne-par-ligne)
+5. [Les volumes, en détail](#5-les-volumes-en-détail)
+6. [Le réseau et les ports](#6-le-réseau-et-les-ports)
+7. [docker-compose.yml, ligne par ligne](#7-docker-composeyml-ligne-par-ligne)
+8. [La modélisation](#8-la-modélisation)
+9. [L'architecture du code : MVC](#9-larchitecture-du-code--mvc)
+10. [SOLID et DRY dans ce projet](#10-solid-et-dry-dans-ce-projet)
+11. [Aide-mémoire des commandes](#11-aide-mémoire-des-commandes)
+12. [Exercices](#12-exercices)
+13. [Quand ça ne marche pas](#13-quand-ça-ne-marche-pas)
+
+---
+
+## 1. Démarrer en 2 minutes
+
+Il faut seulement Docker (Docker Desktop sur Windows et Mac, Docker Engine sur Linux). Pas besoin d'installer Node ni PostgreSQL.
+
+```bash
+docker compose up --build
+```
+
+Puis ouvre http://localhost:3000
+
+Pour arrêter : `Ctrl + C`, puis :
+
+```bash
+docker compose down
+```
+
+Les fichiers du projet :
+
+```
+todo-docker/
+├── Dockerfile              la recette de l'image de l'application
+├── docker-compose.yml      la liste des conteneurs à lancer ensemble
+├── .dockerignore           ce qui ne doit pas entrer dans l'image
+├── .env.example            les réglages (ports, mot de passe)
+├── db/init.sql             la création de la table, au premier démarrage
+├── package.json            les dépendances Node
+├── docs/                   ce cours et les notes de design
+├── src/
+│   ├── server.js           point d'entrée : assemble les pièces
+│   ├── app.js              fabrique l'application Express
+│   ├── config.js           les réglages, lus dans l'environnement
+│   ├── errors.js           les erreurs du métier
+│   ├── db/pool.js          la connexion à PostgreSQL
+│   ├── models/             M : l'accès aux données
+│   ├── views/              V : les pages HTML (EJS), rangées en atomes, molécules, organismes, gabarits et pages
+│   ├── controllers/        C : reçoit la requête, choisit la réponse
+│   ├── services/           les règles du métier
+│   ├── routes/             quelle adresse appelle quel contrôleur
+│   ├── middlewares/        gestion des erreurs
+│   └── public/             les feuilles de style et la police
+└── test/                   les tests, sans Docker ni base
+```
+
+---
+
+## 2. Pourquoi Docker ?
+
+Le problème classique : « chez moi ça marche ». Sur ton ordinateur tu as Node 22 et PostgreSQL 17 ; ton collègue a Node 18 et pas de PostgreSQL ; le serveur a encore autre chose.
+
+**L'image de la vraie vie : le conteneur maritime.** Avant lui, chaque marchandise se chargeait à sa façon, et chaque port devait s'adapter. Depuis, tout voyage dans la même boîte standard : le bateau, le train et le camion n'ont pas besoin de savoir ce qu'il y a dedans.
+
+Docker fait pareil avec un logiciel : il l'emballe avec tout ce dont il a besoin (le langage, les bibliothèques, les réglages) dans une boîte standard. Cette boîte tourne de la même façon sur ton poste, chez ton collègue et sur le serveur.
+
+```mermaid
+flowchart LR
+    subgraph Sans["Sans Docker"]
+        A1[Ton poste<br/>Node 22] -. "ça marche" .-> X1((OK))
+        A2[Poste du collègue<br/>Node 18] -. "ça plante" .-> X2((KO))
+        A3[Serveur<br/>pas de Node] -. "ça plante" .-> X3((KO))
+    end
+    subgraph Avec["Avec Docker"]
+        I[La même image] --> B1[Ton poste]
+        I --> B2[Poste du collègue]
+        I --> B3[Serveur]
+    end
+```
+
+### Conteneur ou machine virtuelle ?
+
+- Une **machine virtuelle**, c'est une **maison** entière : ses fondations, sa plomberie, son compteur. Elle embarque un système d'exploitation complet. C'est lourd (des gigaoctets) et long à démarrer (des minutes).
+- Un **conteneur**, c'est un **appartement** dans un immeuble : chacun a sa porte et sa clé, mais tous partagent les fondations et la plomberie de l'immeuble (le noyau du système). C'est léger (des mégaoctets) et ça démarre en une seconde.
+
+```mermaid
+flowchart TB
+    subgraph VM["Machines virtuelles : des maisons"]
+        direction TB
+        V1["App A<br/>+ système complet"]
+        V2["App B<br/>+ système complet"]
+        H1[Hyperviseur]
+        M1[Machine]
+        V1 --> H1
+        V2 --> H1
+        H1 --> M1
+    end
+    subgraph CT["Conteneurs : des appartements"]
+        direction TB
+        C1[App A]
+        C2[App B]
+        D1[Docker]
+        N1["Un seul système (noyau partagé)"]
+        M2[Machine]
+        C1 --> D1
+        C2 --> D1
+        D1 --> N1
+        N1 --> M2
+    end
+```
+
+---
+
+## 3. Les notions, avec des images de la vraie vie
+
+| Notion | Dans la vraie vie | En une phrase |
+| --- | --- | --- |
+| **Dockerfile** | La recette de cuisine | Un fichier texte qui décrit, étape par étape, comment fabriquer l'image. |
+| **Image** | Le plat surgelé, ou le moule à gâteau | Le résultat figé de la recette. On ne la modifie pas, on s'en sert pour créer des conteneurs. |
+| **Conteneur** | Le plat réchauffé et servi, ou le gâteau sorti du moule | Une image en train de tourner. On peut en lancer plusieurs à partir de la même image. |
+| **Couche (layer)** | Les étages d'un gâteau | Chaque instruction du Dockerfile ajoute un étage. Docker garde les étages qui n'ont pas changé. |
+| **Registre (Docker Hub)** | Le supermarché des plats tout prêts | Un site où l'on télécharge des images (`postgres`, `node`) et où l'on publie les siennes. |
+| **Volume** | Un disque dur externe, ou un box de stockage | Un endroit pour garder des données en dehors du conteneur. |
+| **Montage de dossier (bind mount)** | Une fenêtre entre deux pièces | Un dossier de ton ordinateur visible en direct dans le conteneur. |
+| **Réseau** | L'interphone de l'immeuble | Les conteneurs s'appellent par leur nom, sans passer par la rue. |
+| **Port publié** | Le numéro de la porte sur la rue | Ce qui rend un conteneur joignable depuis ton navigateur. |
+| **Variable d'environnement** | Le post-it sur le frigo | Un réglage donné au conteneur au démarrage, sans toucher au code. |
+| **Docker Compose** | Le chef d'orchestre, ou le plan de table | Un fichier qui lance plusieurs conteneurs ensemble, dans le bon ordre. |
+| **Healthcheck** | Le serveur qui demande « tout va bien ? » | Une petite commande répétée pour savoir si le conteneur est vraiment prêt. |
+
+### De la recette au plat servi
+
+```mermaid
+flowchart LR
+    DF["Dockerfile<br/>(la recette)"] -- "docker build" --> IMG["Image<br/>(le plat surgelé)"]
+    IMG -- "docker run" --> C1["Conteneur 1<br/>(un plat servi)"]
+    IMG -- "docker run" --> C2["Conteneur 2<br/>(un autre plat servi)"]
+    HUB[("Docker Hub<br/>(le supermarché)")] -- "docker pull" --> IMG2["Image postgres"]
+    IMG -- "docker push" --> HUB
+```
+
+Trois points à retenir :
+
+- **Une image ne change jamais.** Si tu modifies le code, tu reconstruis une nouvelle image.
+- **Un conteneur est jetable.** On le supprime et on le recrée sans regret. C'est pour cela que les données importantes n'y restent pas : elles vont dans un volume.
+- **Un conteneur = un seul rôle.** Ici, un conteneur pour l'application, un autre pour la base. Pas tout dans la même boîte.
+
+### Le cycle de vie d'un conteneur
+
+```mermaid
+stateDiagram-v2
+    state "Créé" as Cree
+    state "En marche" as EnMarche
+    state "Arrêté" as Arrete
+    [*] --> Cree : docker create
+    Cree --> EnMarche : docker start
+    EnMarche --> Arrete : docker stop
+    Arrete --> EnMarche : docker start
+    Arrete --> [*] : docker rm
+    EnMarche --> [*] : docker rm -f
+```
+
+`docker run` fait `create` puis `start` d'un coup. `docker compose up` fait la même chose pour tous les services du fichier.
+
+---
+
+## 4. Le Dockerfile, ligne par ligne
+
+```dockerfile
+FROM node:22-alpine
+```
+**D'où l'on part.** On ne cuisine pas à partir de rien : on prend une base toute prête, ici un petit Linux (Alpine) avec Node 22 déjà installé. `node` est le nom de l'image, `22-alpine` son étiquette (tag).
+
+```dockerfile
+WORKDIR /app
+```
+**Le plan de travail.** Toutes les commandes suivantes se passent dans le dossier `/app` de l'image.
+
+```dockerfile
+COPY package*.json ./
+RUN npm ci --omit=dev
+```
+**Les ingrédients d'abord.** On copie seulement la liste des dépendances, puis on les installe. `npm ci` installe exactement les versions notées dans `package-lock.json` ; `--omit=dev` laisse de côté les outils de développement.
+
+```dockerfile
+COPY src ./src
+```
+**Puis le code.** On le copie après, exprès (voir le cache ci-dessous).
+
+```dockerfile
+USER node
+```
+**Pas en administrateur.** Par défaut, un conteneur tourne en `root`. On passe à l'utilisateur `node`, qui a moins de droits : si l'application est attaquée, les dégâts sont limités.
+
+```dockerfile
+EXPOSE 3000
+```
+**Une étiquette sur la boîte.** Elle dit « cette application écoute sur le port 3000 ». Elle n'ouvre rien : c'est `ports:` dans Compose qui publie vraiment le port.
+
+```dockerfile
+CMD ["node", "src/server.js"]
+```
+**Ce qui se lance au démarrage du conteneur.** Une seule commande. Quand elle s'arrête, le conteneur s'arrête.
+
+### Les couches et le cache
+
+Chaque instruction crée une couche. Quand tu reconstruis l'image, Docker repart de la première couche qui a changé et refait toutes les suivantes.
+
+**L'image de la vraie vie : un gâteau à étages.** Si tu changes seulement le glaçage, tu ne refais pas la génoise. Mais si tu changes la génoise, tout ce qui est posé dessus est à refaire.
+
+```mermaid
+flowchart TB
+    L1["FROM node:22-alpine<br/>(rarement modifié)"] --> L2["COPY package*.json"]
+    L2 --> L3["RUN npm ci<br/>(long : 20 secondes)"]
+    L3 --> L4["COPY src<br/>(modifié tout le temps)"]
+    L4 --> L5["CMD"]
+    style L4 fill:#ffe3b3,stroke:#b36b00
+    style L5 fill:#ffe3b3,stroke:#b36b00
+```
+
+C'est pour cela qu'on copie `package.json` **avant** le code : quand tu modifies un fichier de `src/`, seules les deux dernières couches (en orange) sont refaites, et `npm ci` n'est pas relancé. La règle : **ce qui change rarement en haut, ce qui change souvent en bas.**
+
+### Le fichier `.dockerignore`
+
+Il liste ce qui ne doit pas entrer dans l'image : `node_modules` (réinstallé dans l'image), `.git`, `.env` (les mots de passe), les tests. C'est le `.gitignore` de Docker. L'image est plus petite et ne contient pas de secrets.
+
+---
+
+## 5. Les volumes, en détail
+
+### Le problème
+
+Un conteneur a son propre disque, mais ce disque disparaît avec lui.
+
+**L'image de la vraie vie : la chambre d'hôtel.** Tu y poses tes affaires pendant le séjour. Quand tu rends la clé, la chambre est vidée et remise à neuf pour le client suivant. Si tu veux garder quelque chose, tu le mets ailleurs : dans le coffre de la réception, ou dans ta valise.
+
+Pour une base de données, perdre le contenu à chaque suppression du conteneur serait une catastrophe. D'où les volumes.
+
+### Les trois façons de stocker
+
+| Type | Dans la vraie vie | Où sont les données | Quand l'utiliser |
+| --- | --- | --- | --- |
+| **Volume nommé** | Le box de stockage loué : il a un nom, il est géré par le gardien, et il reste même si tu déménages | Dans une zone gérée par Docker | Les données à garder : la base de données |
+| **Montage de dossier** (bind mount) | Une fenêtre ouverte entre ta pièce et celle d'à côté : ce que tu poses d'un côté se voit de l'autre | Dans un dossier de ton ordinateur, que tu choisis | Le développement : ton code, modifié en direct |
+| **tmpfs** | L'ardoise : effacée dès qu'on éteint | En mémoire vive | Des données temporaires ou sensibles |
+
+```mermaid
+flowchart LR
+    subgraph PC["Ton ordinateur"]
+        SRC["./src<br/>(ton code)"]
+        SQL["./db/init.sql"]
+        subgraph ZONE["Zone gérée par Docker"]
+            VOL[("db_data<br/>volume nommé")]
+        end
+    end
+    subgraph APP["Conteneur app"]
+        ASRC["/app/src"]
+    end
+    subgraph DB["Conteneur db"]
+        DATA["/var/lib/postgresql/data"]
+        INIT["/docker-entrypoint-initdb.d/init.sql"]
+    end
+    SRC <-- "montage de dossier<br/>(fenêtre)" --> ASRC
+    VOL <-- "volume nommé<br/>(box de stockage)" --> DATA
+    SQL -- "montage en lecture seule" --> INIT
+```
+
+### Les trois volumes de ce projet
+
+Dans `docker-compose.yml` :
+
+**1. Le volume nommé de la base**
+```yaml
+- db_data:/var/lib/postgresql/data
+```
+À gauche le nom du volume, à droite le dossier du conteneur où PostgreSQL range ses données. Le conteneur peut être supprimé et recréé : il retrouve ses tables.
+
+**2. Le montage du code**
+```yaml
+- ./src:/app/src
+```
+À gauche un dossier de ton ordinateur (il commence par `./`), à droite son emplacement dans le conteneur. Tu modifies un fichier dans ton éditeur, le conteneur le voit tout de suite, et `node --watch` redémarre le serveur. Pas besoin de reconstruire l'image.
+
+**3. Le montage du script SQL, en lecture seule**
+```yaml
+- ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+```
+`:ro` veut dire « read only » : le conteneur peut lire le fichier, pas le modifier. L'image PostgreSQL exécute les scripts de ce dossier **une seule fois**, quand le volume de données est encore vide.
+
+**Comment les distinguer ?** Si la partie gauche commence par `./` ou `/`, c'est un montage de dossier. Si c'est un simple nom (`db_data`), c'est un volume nommé, déclaré en bas du fichier dans `volumes:`.
+
+### La vie des données
+
+```mermaid
+sequenceDiagram
+    participant Toi
+    participant Conteneur as Conteneur db
+    participant Volume as Volume db_data
+    Toi->>Conteneur: docker compose up
+    Conteneur->>Volume: volume vide : exécute init.sql
+    Toi->>Conteneur: ajoute des tâches
+    Conteneur->>Volume: écrit les tâches
+    Toi->>Conteneur: docker compose down
+    Note over Conteneur: conteneur supprimé
+    Note over Volume: le volume reste
+    Toi->>Conteneur: docker compose up
+    Conteneur->>Volume: relit les tâches
+    Note over Conteneur: les tâches sont toujours là
+    Toi->>Conteneur: docker compose down -v
+    Note over Volume: volume supprimé : données perdues
+```
+
+**À retenir :**
+
+- `docker compose down` : supprime les conteneurs, **garde** le volume. Tu rends la chambre, tu gardes ton box.
+- `docker compose down -v` : supprime **aussi** le volume. Tu vides le box. Les données sont perdues pour de bon.
+- Tu as modifié `db/init.sql` et rien ne change ? Normal : il ne s'exécute que sur un volume vide. Il faut `docker compose down -v` puis `docker compose up`.
+
+Commandes utiles :
+
+```bash
+docker volume ls                              # la liste des volumes
+docker volume inspect todo-docker_db_data     # où il est rangé, quand il a été créé
+docker volume rm todo-docker_db_data          # le supprimer (conteneurs arrêtés)
+```
+
+---
+
+## 6. Le réseau et les ports
+
+### Le réseau : l'interphone de l'immeuble
+
+Docker Compose crée un réseau privé pour le projet. Dedans, chaque conteneur est joignable **par le nom de son service**. C'est pour cela que l'application se connecte à l'hôte `db` (voir `DB_HOST: db`), et pas à `localhost`.
+
+**Le piège classique :** dans un conteneur, `localhost` désigne **le conteneur lui-même**, pas ton ordinateur ni le conteneur voisin. C'est comme composer son propre numéro d'appartement sur l'interphone.
+
+### Les ports : la porte sur la rue
+
+Le réseau privé n'est pas visible de l'extérieur. Pour ouvrir une porte sur la rue, on publie un port :
+
+```yaml
+ports:
+  - "3000:3000"   # port de ton ordinateur : port du conteneur
+```
+
+Le **premier** nombre est celui que tu tapes dans le navigateur ; le **second** est celui où l'application écoute dans le conteneur. Avec `"8080:3000"`, l'adresse deviendrait http://localhost:8080.
+
+Remarque : la base n'a **aucun** port publié. Seule l'application peut lui parler, par l'interphone. C'est voulu : moins de portes sur la rue, moins de risques.
+
+```mermaid
+flowchart LR
+    NAV["Ton navigateur<br/>http://localhost:3000"]
+    subgraph NET["Réseau Docker du projet (privé)"]
+        APP["Conteneur app<br/>écoute sur 3000"]
+        DB[("Conteneur db<br/>écoute sur 5432")]
+        APP -- "db:5432<br/>(par le nom du service)" --> DB
+    end
+    NAV -- "port publié 3000:3000" --> APP
+    NAV -. "aucun port publié :<br/>inaccessible" .-x DB
+```
+
+---
+
+## 7. docker-compose.yml, ligne par ligne
+
+Sans Compose, il faudrait taper deux longues commandes `docker run`, créer le réseau et le volume à la main, et lancer la base avant l'application. Compose décrit tout cela dans un fichier, et une seule commande suffit.
+
+**L'image de la vraie vie : le chef d'orchestre.** Chaque musicien (conteneur) sait jouer sa partie ; le chef dit qui entre, quand, et fait jouer tout le monde ensemble.
+
+### Le service `db`
+
+```yaml
+db:
+  image: postgres:17-alpine
+```
+Une image toute prête, téléchargée depuis Docker Hub. Rien à construire.
+
+```yaml
+  environment:
+    POSTGRES_DB: ${POSTGRES_DB:-todo}
+    POSTGRES_USER: ${POSTGRES_USER:-todo}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-todo_secret}
+```
+Les post-it donnés au conteneur. `${NOM:-valeur}` se lit : « la variable `NOM` si elle existe dans le fichier `.env`, sinon cette valeur par défaut ». Le projet démarre donc sans fichier `.env`.
+
+```yaml
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U ... -d ..."]
+    interval: 5s
+    timeout: 3s
+    retries: 10
+```
+Toutes les 5 secondes, Docker demande à PostgreSQL s'il est prêt. Un conteneur « démarré » n'est pas forcément « prêt » : la base met quelques secondes à s'initialiser.
+
+### Le service `app`
+
+```yaml
+app:
+  build: .
+```
+Pas d'image toute prête : Compose la construit avec le `Dockerfile` du dossier courant.
+
+```yaml
+  command: ["node", "--watch", "src/server.js"]
+```
+Remplace le `CMD` du Dockerfile pour le développement : `--watch` redémarre le serveur à chaque fichier modifié.
+
+```yaml
+  depends_on:
+    db:
+      condition: service_healthy
+```
+L'application ne démarre qu'une fois la base **en bonne santé** (grâce au healthcheck). Sans cela, elle démarrerait trop tôt et la première requête échouerait.
+
+### L'ordre de démarrage
+
+```mermaid
+sequenceDiagram
+    participant Toi
+    participant Compose
+    participant db
+    participant app
+    Toi->>Compose: docker compose up --build
+    Compose->>Compose: construit l'image de app
+    Compose->>Compose: crée le réseau et le volume
+    Compose->>db: démarre
+    loop toutes les 5 secondes
+        Compose->>db: pg_isready ?
+    end
+    db-->>Compose: en bonne santé
+    Compose->>app: démarre
+    app-->>Toi: http://localhost:3000
+```
+
+### Changer un réglage
+
+```bash
+cp .env.example .env
+```
+
+Puis modifie `.env` (par exemple `APP_PORT=8080`). Ce fichier est dans `.gitignore` et `.dockerignore` : un mot de passe ne va ni sur GitHub, ni dans l'image.
+
+---
+
+## 8. La modélisation
+
+### Le besoin
+
+Une personne gère sa liste de tâches. Elle peut :
+
+- voir toutes ses tâches (les tâches à faire d'abord) ;
+- ajouter une tâche ;
+- modifier le titre d'une tâche ;
+- marquer une tâche comme faite, ou la remettre à faire ;
+- supprimer une tâche.
+
+Les règles : le titre est obligatoire, sans espaces inutiles autour, et fait 120 caractères au maximum.
+
+```mermaid
+flowchart LR
+    U(("Utilisateur"))
+    U --> A1["Voir les tâches"]
+    U --> A2["Ajouter une tâche"]
+    U --> A3["Modifier le titre"]
+    U --> A4["Marquer faite / à faire"]
+    U --> A5["Supprimer une tâche"]
+```
+
+### Le modèle conceptuel (MCD)
+
+Une seule entité suffit : la tâche.
+
+```mermaid
+erDiagram
+    TODO {
+        int id PK "identifiant, créé par la base"
+        string title "le titre, 120 caractères au plus"
+        boolean done "faite ou non, faux au départ"
+        datetime created_at "date de création"
+    }
+```
+
+### Le modèle logique (MLD)
+
+```
+todo (id, title, done, created_at)
+     clé primaire : id
+```
+
+### Le modèle physique (SQL)
+
+C'est le fichier `db/init.sql` :
+
+```sql
+CREATE TABLE IF NOT EXISTS todo (
+  id         SERIAL PRIMARY KEY,
+  title      VARCHAR(120) NOT NULL,
+  done       BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+```
+
+| Colonne | Type | Règle |
+| --- | --- | --- |
+| `id` | `SERIAL` | Numéro donné automatiquement par la base ; clé primaire |
+| `title` | `VARCHAR(120)` | Obligatoire (`NOT NULL`), 120 caractères au plus |
+| `done` | `BOOLEAN` | `FALSE` par défaut |
+| `created_at` | `TIMESTAMPTZ` | La date du moment, remplie par la base |
+
+### Le CRUD et ses adresses
+
+| Lettre | Action | Adresse | SQL |
+| --- | --- | --- | --- |
+| **C**reate | Ajouter une tâche | `POST /todos` | `INSERT` |
+| **R**ead | Voir la liste | `GET /todos` | `SELECT` |
+| **R**ead | Ouvrir le formulaire de modification | `GET /todos/:id/edit` | `SELECT ... WHERE id` |
+| **U**pdate | Modifier le titre | `POST /todos/:id` | `UPDATE` |
+| **U**pdate | Faite / à faire | `POST /todos/:id/toggle` | `UPDATE` |
+| **D**elete | Supprimer | `POST /todos/:id/delete` | `DELETE` |
+
+Les modifications et la suppression passent par `POST` parce qu'un formulaire HTML ne sait envoyer que `GET` et `POST`.
+
+### Les classes
+
+```mermaid
+classDiagram
+    class TodoController {
+        +index(req, res)
+        +create(req, res)
+        +edit(req, res)
+        +update(req, res)
+        +toggle(req, res)
+        +remove(req, res)
+    }
+    class TodoService {
+        -repository
+        +list()
+        +get(id)
+        +create(title)
+        +rename(id, title)
+        +toggle(id)
+        +remove(id)
+    }
+    class TodoRepository {
+        <<contrat>>
+        +findAll()
+        +findById(id)
+        +create(data)
+        +update(id, data)
+        +remove(id)
+    }
+    class PostgresTodoRepository {
+        -pool
+    }
+    class InMemoryTodoRepository {
+        -todos
+    }
+    TodoController --> TodoService : utilise
+    TodoService --> TodoRepository : utilise
+    TodoRepository <|.. PostgresTodoRepository : respecte
+    TodoRepository <|.. InMemoryTodoRepository : respecte
+```
+
+---
+
+## 9. L'architecture du code : MVC
+
+**MVC** sépare le code en trois rôles.
+
+**L'image de la vraie vie : le restaurant.**
+
+- Le **serveur** (le **Contrôleur**) prend ta commande, la transmet, puis t'apporte le plat. Il ne cuisine pas.
+- La **cuisine et sa réserve** (le **Modèle**) : c'est là que sont les ingrédients, c'est-à-dire les données.
+- L'**assiette dressée** (la **Vue**) : la présentation de ce qu'on te sert.
+
+Dans ce projet, il y a un rôle de plus entre le contrôleur et le modèle : le **service**, c'est le **chef**. Il connaît les règles de la maison (« pas de titre vide ») et décide si la commande est acceptable.
+
+| Rôle | Dossier | Ce qu'il fait | Ce qu'il ne fait pas |
+| --- | --- | --- | --- |
+| Routes | `src/routes/` | Relie une adresse à une action | Aucune logique |
+| **Contrôleur** | `src/controllers/` | Lit la requête, appelle le service, choisit la vue ou la redirection | Pas de SQL, pas de règle du métier |
+| Service | `src/services/` | Applique les règles (titre valide, tâche existante) | Ne connaît ni HTTP ni SQL |
+| **Modèle** | `src/models/` | Lit et écrit dans la base | Ne décide de rien |
+| **Vue** | `src/views/` | Fabrique le HTML | Aucun calcul |
+
+### Le trajet d'une requête : « ajouter une tâche »
+
+```mermaid
+sequenceDiagram
+    actor U as Utilisateur
+    participant R as Routes
+    participant C as Contrôleur
+    participant S as Service
+    participant M as Modèle (dépôt)
+    participant DB as PostgreSQL
+    participant V as Vue
+
+    U->>R: POST /todos (title = "Acheter du pain")
+    R->>C: create(req, res)
+    C->>S: create("Acheter du pain")
+    S->>S: vérifie le titre
+    S->>M: create({ title })
+    M->>DB: INSERT INTO todo ...
+    DB-->>M: la nouvelle ligne
+    M-->>S: la tâche
+    S-->>C: la tâche
+    C-->>U: redirection vers /todos
+    U->>R: GET /todos
+    R->>C: index(req, res)
+    C->>S: list()
+    S->>M: findAll()
+    M->>DB: SELECT * FROM todo ...
+    DB-->>M: les lignes
+    M-->>C: les tâches
+    C->>V: render("pages/todos", { todos })
+    V-->>U: la page HTML
+```
+
+Si le titre est vide, le service lance une `ValidationError`. Le contrôleur la reconnaît et réaffiche la liste avec le message, à côté du champ, sans perdre ce que la personne avait tapé.
+
+### Et le MVT de Django ?
+
+C'est la même idée, avec d'autres noms :
+
+| MVC (ce projet) | MVT (Django) |
+| --- | --- |
+| Modèle | Model |
+| Vue (le HTML) | Template |
+| Contrôleur | View |
+
+Attention au faux ami : la « View » de Django correspond au **contrôleur**, pas à la vue.
+
+---
+
+## 10. SOLID et DRY dans ce projet
+
+### SOLID : cinq principes pour un code facile à faire évoluer
+
+**S : une seule responsabilité (Single Responsibility)**
+
+*Chaque fichier a une seule raison de changer.* Comme dans un restaurant : le serveur ne cuisine pas, le cuisinier ne fait pas la caisse.
+
+- La table change ? Seul `models/postgresTodoRepository.js` bouge.
+- Une règle change (titre de 200 caractères) ? Seul `services/todoService.js` bouge.
+- Le HTML change ? Seules les vues bougent.
+
+**O : ouvert à l'extension, fermé à la modification (Open/Closed)**
+
+*On ajoute du neuf sans casser l'existant.* Comme une multiprise : tu branches un nouvel appareil sans refaire l'installation électrique.
+
+Pour stocker les tâches ailleurs (un fichier, MongoDB), on écrit un **nouveau** dépôt avec les mêmes méthodes. Le service et le contrôleur ne changent pas d'une ligne. La preuve : `InMemoryTodoRepository` existe déjà à côté de `PostgresTodoRepository`.
+
+**L : substitution de Liskov**
+
+*Un remplaçant doit faire le même travail, sans surprise.* Comme une pile : n'importe quelle marque de pile AA fait marcher la télécommande.
+
+Les deux dépôts ont les mêmes méthodes, qui renvoient la même forme d'objet (`{ id, title, done, createdAt }`) et `null` quand la tâche n'existe pas. Le service marche avec l'un comme avec l'autre : c'est ce qui permet aux tests de tourner sans base de données.
+
+**I : ségrégation des interfaces (Interface Segregation)**
+
+*Ne pas forcer quelqu'un à dépendre de ce qu'il n'utilise pas.* Comme une télécommande simple à cinq boutons, plutôt qu'une à cinquante dont on n'utilise que trois.
+
+Le contrat du dépôt tient en cinq méthodes, toutes utilisées. Le contrôleur ne voit que le service ; il ne sait même pas qu'une base de données existe.
+
+**D : inversion des dépendances (Dependency Inversion)**
+
+*Dépendre d'un contrat, pas d'un outil précis.* Comme une prise murale : la lampe dépend de la forme de la prise, pas de la centrale qui fabrique le courant.
+
+Le service ne fabrique pas son dépôt : il le **reçoit**.
+
+```js
+class TodoService {
+  constructor(repository) {
+    this.repository = repository;
+  }
+}
+```
+
+C'est `src/server.js`, et lui seul, qui assemble les pièces :
+
+```js
+const pool = createPool(config.db);
+const todoService = new TodoService(new PostgresTodoRepository(pool));
+const app = createApp({ todoService });
+```
+
+```mermaid
+flowchart TB
+    SRV["server.js<br/>(assemble tout)"]
+    SRV --> APP["app.js"]
+    APP --> CTRL["Contrôleur"]
+    CTRL --> SVC["Service"]
+    SVC --> CONTRAT{{"Contrat du dépôt<br/>findAll, findById, create, update, remove"}}
+    PG["PostgresTodoRepository"] -. respecte .-> CONTRAT
+    MEM["InMemoryTodoRepository"] -. respecte .-> CONTRAT
+    SRV -. "choisit" .-> PG
+    TEST["Les tests"] -. "choisissent" .-> MEM
+```
+
+### DRY : ne te répète pas (Don't Repeat Yourself)
+
+*Chaque chose est écrite à un seul endroit.* Comme une recette de pâte brisée notée une fois dans le carnet, et réutilisée pour toutes les tartes.
+
+| Ce qui aurait pu être répété | Où c'est écrit une seule fois |
+| --- | --- |
+| Le haut et le bas des pages | `views/templates/dashboard-start.ejs` et `dashboard-end.ejs` |
+| Le champ de formulaire (ajout et modification) | `views/molecules/form-field.ejs` |
+| Le bouton, l'étiquette, l'icône | `views/atoms/` |
+| Les couleurs et les espacements | `public/css/tokens.css` |
+| La règle sur le titre | `cleanTitle()` dans `services/todoService.js` |
+| La limite de 120 caractères côté serveur | `TITLE_MAX`, lue aussi par le formulaire |
+| Le `try / catch` de chaque route | `middlewares/asyncHandler.js` |
+| La page d'erreur | `middlewares/errorHandler.js` |
+| La conversion d'une ligne SQL en objet | `toTodo()` dans le dépôt |
+| Les réglages (ports, base) | `src/config.js` |
+
+Une limite honnête : les 120 caractères sont aussi écrits dans `db/init.sql` (`VARCHAR(120)`). La base et le code sont deux mondes séparés ; si tu changes l'un, change l'autre.
+
+---
+
+## 11. Aide-mémoire des commandes
+
+### Le projet (Docker Compose)
+
+| Commande | Ce qu'elle fait |
+| --- | --- |
+| `docker compose up --build` | Construit l'image et lance tout, journaux à l'écran |
+| `docker compose up -d` | Lance tout en arrière-plan |
+| `docker compose ps` | L'état des conteneurs du projet |
+| `docker compose logs -f app` | Les journaux de l'application, en direct |
+| `docker compose exec app sh` | Ouvre un terminal dans le conteneur de l'application |
+| `docker compose exec db psql -U todo -d todo` | Ouvre PostgreSQL en ligne de commande |
+| `docker compose restart app` | Redémarre l'application |
+| `docker compose down` | Arrête et supprime les conteneurs, **garde** les données |
+| `docker compose down -v` | Pareil, et **supprime** les données |
+
+### Docker en général
+
+| Commande | Ce qu'elle fait |
+| --- | --- |
+| `docker ps` | Les conteneurs en marche (`-a` : tous) |
+| `docker images` | Les images présentes sur la machine |
+| `docker volume ls` | Les volumes |
+| `docker network ls` | Les réseaux |
+| `docker build -t mon-app .` | Construit une image à partir du Dockerfile |
+| `docker run -p 3000:3000 mon-app` | Lance un conteneur à partir d'une image |
+| `docker stop <nom>` / `docker rm <nom>` | Arrête / supprime un conteneur |
+| `docker system df` | La place occupée par Docker |
+
+### Les tests, sans Docker
+
+Si Node est installé sur ta machine :
+
+```bash
+npm install
+npm test
+```
+
+---
+
+## 12. Exercices
+
+Du plus simple au plus difficile. Chacun fait pratiquer une notion.
+
+1. **Les données survivent.** Ajoute une tâche, fais `docker compose down` puis `docker compose up`. La tâche est-elle là ? Recommence avec `docker compose down -v`. Explique la différence.
+2. **Le montage de dossier.** Conteneurs lancés, change un texte dans `src/views/organisms/todo-table.ejs` et recharge la page. As-tu dû reconstruire l'image ? Pourquoi ?
+3. **Le port.** Crée un fichier `.env` avec `APP_PORT=8080`, relance, et ouvre la bonne adresse.
+4. **Entrer dans un conteneur.** Avec `docker compose exec db psql -U todo -d todo`, tape `SELECT * FROM todo;`. Puis ajoute une ligne à la main et regarde la page.
+5. **Le piège de `localhost`.** Dans `docker-compose.yml`, remplace `DB_HOST: db` par `DB_HOST: localhost`. Relance et lis les journaux. Explique l'erreur, puis remets `db`.
+6. **Le cache.** Lance `docker compose build` deux fois de suite. Modifie un fichier de `src/` et reconstruis : quelles couches sont refaites ? Ajoute une ligne vide dans `package.json` et reconstruis : qu'est-ce qui change ?
+7. **Une nouvelle colonne.** Ajoute une priorité (basse, normale, haute) à une tâche. Liste les fichiers à modifier : lequel pour la base, le modèle, le service, la vue ? Lesquels ne changent pas ?
+8. **Un nouveau dépôt.** Écris un `JsonFileTodoRepository` qui range les tâches dans un fichier JSON, avec un volume pour ce fichier. Combien de lignes du service as-tu modifiées ?
+
+---
+
+## 13. Quand ça ne marche pas
+
+| Ce que tu vois | La cause probable | Que faire |
+| --- | --- | --- |
+| `port is already allocated` | Le port 3000 est déjà pris sur ta machine | Mets `APP_PORT=8080` dans `.env` |
+| `Cannot connect to the Docker daemon` | Docker n'est pas démarré | Lance Docker Desktop, ou `sudo systemctl start docker` |
+| `permission denied` sur le socket Docker (Linux) | Ton utilisateur n'est pas dans le groupe `docker` | `sudo usermod -aG docker $USER`, puis reconnecte-toi |
+| La page affiche « Une erreur est survenue » | L'application n'arrive pas à parler à la base | `docker compose logs app` puis `docker compose logs db` |
+| `ECONNREFUSED 127.0.0.1:5432` dans les journaux | `DB_HOST` vaut `localhost` | Remets `DB_HOST: db` |
+| Tu as changé `init.sql` et rien ne bouge | Le script ne s'exécute que sur un volume vide | `docker compose down -v` puis `docker compose up` |
+| Tu as changé `package.json` et le module est introuvable | L'image contient les anciennes dépendances | `docker compose up --build` |
+| Tu as changé le mot de passe dans `.env` et la base le refuse | Le volume garde l'ancien mot de passe | `docker compose down -v` (perd les données) |
+
+Le premier réflexe, toujours : **lire les journaux**.
+
+```bash
+docker compose logs -f
+```

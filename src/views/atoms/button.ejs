@@ -1,0 +1,10 @@
+<%
+  // Atome : un bouton, ou un lien qui a l'air d'un bouton quand href est donné.
+  // Paramètres : label, variant (primary, secondary, ghost, danger), size (md, sm), icon, href, type.
+  const classes = ['btn', `btn-${variant}`, size === 'sm' ? 'btn-sm' : ''].filter(Boolean).join(' ');
+%>
+<% if (href) { %>
+  <a class="<%= classes %>" href="<%= href %>"><% if (icon) { %><%- include('icon', { name: icon }) %><% } %><span><%= label %></span></a>
+<% } else { %>
+  <button type="<%= type %>" class="<%= classes %>"><% if (icon) { %><%- include('icon', { name: icon }) %><% } %><span><%= label %></span></button>
+<% } %>

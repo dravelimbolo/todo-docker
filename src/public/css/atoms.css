@@ -1,0 +1,101 @@
+/* Atomes : les plus petites pièces, qui ne contiennent aucun autre composant. */
+
+/* ---- Icône ---- */
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- Bouton : une forme, quatre rangs ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+.btn-sm { padding: 0 var(--space-3); }
+
+/* Rang 1 : l'action principale de l'écran, la seule en couleur pleine. */
+.btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+.btn-primary:hover { background: var(--color-primary-strong); }
+
+/* Rang 2 : action secondaire, avec contour. */
+.btn-secondary { border-color: var(--color-border-strong); background: var(--color-surface); color: var(--color-text); }
+.btn-secondary:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+/* Rang 3 : action de ligne, sans contour. */
+.btn-ghost { color: var(--color-primary); }
+.btn-ghost:hover { background: var(--color-tint); }
+
+/* Action qui détruit : rouge, et son libellé le dit. */
+.btn-danger { color: var(--color-danger); }
+.btn-danger:hover { background: var(--color-danger); color: var(--color-on-primary); }
+
+/* ---- Étiquette d'état : toujours un texte, la couleur ne fait que l'appuyer ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge .icon { width: 12px; height: 12px; stroke-width: 2.25; }
+.badge-todo { border-color: var(--color-accent); background: var(--color-tint); color: var(--color-primary); }
+.badge-done { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
+
+/* ---- Champ de saisie ---- */
+.input {
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.input:hover { border-color: var(--color-primary); }
+.input:focus-visible { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent); }
+.input[aria-invalid="true"] { border-color: var(--color-danger); box-shadow: 0 0 0 1px var(--color-danger); }
+
+/* ---- Petits textes ---- */
+.label { font-weight: 600; }
+.overline {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.help { color: var(--color-text-muted); font-size: var(--text-xs); line-height: var(--leading-xs); }
+.error-text { display: flex; align-items: center; gap: var(--space-1); color: var(--color-danger); font-weight: 600; }
+
+/* ---- Barre d'avancement ---- */
+.progress { height: 4px; border-radius: 2px; background: var(--color-tint); overflow: hidden; }
+.progress-fill { display: block; height: 100%; background: var(--color-accent); }
