@@ -1,6 +1,6 @@
 <div align="center">
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Inter&weight=900&size=48&duration=2800&pause=1200&color=0A3C6E&center=true&vCenter=true&width=600&height=90&lines=Todo+Docker;Apprendre+Docker+par+un+CRUD)](https://github.com/dravelimbolo/todo-docker)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Inter&weight=900&size=48&duration=2800&pause=1200&color=0A3C6E&center=true&vCenter=true&width=1000&height=90&lines=Todo+Docker;Apprendre+Docker+par+un+CRUD)](https://github.com/dravelimbolo/todo-docker)
 
 **`Cours · Docker · Docker Compose · Node.js · Express · PostgreSQL`**
 
