@@ -27,7 +27,7 @@
 .sidebar-foot { display: none; color: var(--color-on-primary-muted); font-size: var(--text-xs); line-height: var(--leading-xs); }
 
 /* ---- En-tête de page ---- */
-.page-header { display: flex; flex-direction: column; gap: var(--space-1); }
+.page-header { display: flex; flex-direction: column; gap: var(--space-2); }
 .page-title { color: var(--color-primary); font-size: var(--text-xl); line-height: var(--leading-xl); font-weight: 700; letter-spacing: -0.02em; }
 .page-subtitle { color: var(--color-text-muted); }
 
@@ -45,7 +45,8 @@
 .panel-title { font-size: var(--text-md); line-height: var(--leading-md); font-weight: 700; }
 .panel-body { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); }
 .panel-tabs { padding: 0 var(--space-2); border-bottom: 1px solid var(--color-border); }
-.panel-empty { padding: var(--space-8) var(--space-4); color: var(--color-text-muted); text-align: center; }
+.panel-empty { padding: var(--space-12) var(--space-4); color: var(--color-text-muted); text-align: center; }
+.panel-foot { padding: var(--space-4); border-top: 1px solid var(--color-border); }
 .panel-narrow { max-width: 560px; }
 
 /* ---- Formulaire d'ajout : le champ et son bouton sur une ligne ---- */
@@ -65,14 +66,16 @@
 .todo-table tbody tr:hover { background: var(--color-bg); }
 .todo-title { font-weight: 600; overflow-wrap: anywhere; }
 .todo-date { color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.todo-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+.todo-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+/* La colonne des actions garde sa largeur : c'est le titre qui passe à la ligne s'il est long. */
+.todo-table td:last-child { width: 1%; white-space: nowrap; }
 .todo-table .btn { font-size: var(--text-md); line-height: var(--leading-md); }
 .todo-table .badge { padding: var(--space-1) var(--space-3); font-size: var(--text-sm); line-height: var(--leading-sm); }
 .todo-col-actions { text-align: right; }
 .is-done .todo-title { color: var(--color-text-muted); font-weight: 500; text-decoration: line-through; }
 
-/* Sur petit écran, chaque ligne du tableau devient un bloc. */
-@media (max-width: 719px) {
+/* Tant que l'écran est trop étroit pour quatre colonnes, chaque ligne du tableau devient un bloc. */
+@media (max-width: 1199px) {
   .todo-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .todo-table, .todo-table tbody, .todo-table tr, .todo-table td { display: block; }
   .todo-table tr { padding: var(--space-4); border-bottom: 1px solid var(--color-border); }
@@ -80,8 +83,13 @@
   .todo-table td { padding: 0; border: 0; }
   .todo-table td + td { margin-top: var(--space-3); }
   /* Les boutons de ligne n'ont pas de contour : on les recale sur le bord gauche du texte. */
-  .todo-actions { justify-content: flex-start; margin-left: calc(-1 * var(--space-3)); }
+  .todo-actions { flex-wrap: wrap; justify-content: flex-start; margin-left: calc(-1 * var(--space-3)); }
+  .todo-table td:last-child { width: auto; white-space: normal; }
   .todo-date::before { content: "Créée le "; }
+}
+
+@media (min-width: 720px) and (max-width: 1199px) {
+  .todo-table tr { padding: var(--space-4) var(--space-6); }
 }
 
 /* ---- Page du système de design ---- */
