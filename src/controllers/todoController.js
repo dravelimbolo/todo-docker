@@ -1,6 +1,10 @@
 // Contrôleur : il traduit une requête HTTP en appel au service, puis choisit la réponse.
 const { ValidationError } = require('../errors');
 const { TITLE_MAX } = require('../services/todoService');
+const { paginate } = require('../services/pagination');
+
+// Nombre de tâches affichées par page.
+const PER_PAGE = 5;
 
 // Les filtres de la liste : la clé va dans l'adresse (?filter=todo), le test dit quelles tâches garder.
 const FILTERS = [
@@ -23,20 +27,43 @@ function summarize(todos) {
   };
 }
 
+// L'adresse de la liste pour un filtre et une page : /todos, /todos?filter=todo, /todos?filter=todo&page=2.
+function listUrl(filterKey, page) {
+  const params = new URLSearchParams();
+  if (filterKey !== 'all') {
+    params.set('filter', filterKey);
+  }
+  if (page > 1) {
+    params.set('page', page);
+  }
+  const query = params.toString();
+  return query === '' ? '/todos' : `/todos?${query}`;
+}
+
 function createTodoController(todoService) {
   async function renderList(req, res, { status = 200, error = null, title = '' } = {}) {
     const allTodos = await todoService.list();
     const current = FILTERS.find((filter) => filter.key === req.query.filter) ?? FILTERS[0];
+    const pageOfTodos = paginate(allTodos.filter(current.keep), req.query.page, PER_PAGE);
 
     res.status(status).render('pages/todos', {
       pageTitle: 'Tâches',
       pageSubtitle: 'Ajoute, termine et supprime tes tâches.',
       activeNav: 'todos',
       summary: summarize(allTodos),
-      todos: allTodos.filter(current.keep).map((todo) => ({ ...todo, createdLabel: dateFormat.format(todo.createdAt) })),
+      todos: pageOfTodos.items.map((todo) => ({ ...todo, createdLabel: dateFormat.format(todo.createdAt) })),
+      pagination: {
+        from: pageOfTodos.from,
+        to: pageOfTodos.to,
+        total: pageOfTodos.total,
+        page: pageOfTodos.page,
+        pageCount: pageOfTodos.pageCount,
+        previousHref: pageOfTodos.page > 1 ? listUrl(current.key, pageOfTodos.page - 1) : null,
+        nextHref: pageOfTodos.page < pageOfTodos.pageCount ? listUrl(current.key, pageOfTodos.page + 1) : null,
+      },
       filters: FILTERS.map((filter) => ({
         label: filter.label,
-        href: filter.key === 'all' ? '/todos' : `/todos?filter=${filter.key}`,
+        href: listUrl(filter.key, 1),
         count: allTodos.filter(filter.keep).length,
         active: filter === current,
       })),

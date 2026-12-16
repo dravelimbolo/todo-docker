@@ -7,8 +7,8 @@
 .stat {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-4);
+  gap: var(--space-2);
+  padding: var(--space-6);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -75,6 +75,12 @@
   text-align: center;
 }
 .tab[aria-current="true"] .tab-count { background: var(--color-tint); color: var(--color-primary); }
+
+/* ---- Pagination ---- */
+.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.pagination-info { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.pagination-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.pagination-page { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ---- Échantillon de couleur (page du système de design) ---- */
 .swatch { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }

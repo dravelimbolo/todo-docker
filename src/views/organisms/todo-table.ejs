@@ -1,4 +1,4 @@
-<% /* Organisme : la liste des tâches, avec ses filtres. Paramètres : todos, filters, emptyMessage. */ %>
+<% /* Organisme : la liste des tâches, avec ses filtres. Paramètres : todos, filters, emptyMessage, pagination. */ %>
 <section class="panel" aria-labelledby="list-title">
   <div class="panel-head">
     <h2 id="list-title" class="panel-title">Liste des tâches</h2>
@@ -40,5 +40,10 @@
         <% }) %>
       </tbody>
     </table>
+    <% if (pagination.pageCount > 1) { %>
+      <div class="panel-foot">
+        <%- include('../molecules/pagination', { pagination }) %>
+      </div>
+    <% } %>
   <% } %>
 </section>
