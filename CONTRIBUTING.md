@@ -80,7 +80,7 @@ Un commit correspond à une modification cohérente. Évite les commits du type 
 
 ## Règles de design
 
-L'interface suit un **système de design atomique**, décrit dans la partie [Design](README.md#design).
+L'interface suit un **système de design atomique** : chaque niveau n'utilise que les niveaux en dessous de lui.
 
 | Niveau | Dossier des vues | Feuille de style |
 |---|---|---|
@@ -94,7 +94,7 @@ L'interface suit un **système de design atomique**, décrit dans la partie [Des
 - Les couleurs, les espacements et les tailles viennent des jetons. Pas de valeur écrite en dur dans une règle.
 - Avant de créer un composant, vérifie qu'un atome ou une molécule ne fait pas déjà le travail.
 - Un composant inclut seulement des composants de niveau inférieur : une molécule inclut des atomes, jamais un organisme.
-- Tout couple texte et fond atteint un contraste de 4,5:1 (3:1 pour un grand texte ou un élément graphique). Les mesures sont dans la partie [Les contrastes mesurés](README.md#les-contrastes-mesurés).
+- Tout couple texte et fond atteint un contraste de 4,5:1 (3:1 pour un grand texte ou un élément graphique).
 - Une seule action principale en couleur pleine par écran.
 
 ## Règles de rédaction
