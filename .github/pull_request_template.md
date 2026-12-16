@@ -13,7 +13,7 @@
 ## Vérifications
 
 - [ ] La branche part de `develop` et cible `develop`
-- [ ] Les commits suivent la convention du [guide de contribution](../README.md#contribuer)
+- [ ] Les commits suivent la convention du [guide de contribution](../CONTRIBUTING.md)
 - [ ] L'architecture MVC et les principes SOLID / DRY sont respectés
 - [ ] `npm test` passe et `docker compose up --build` démarre
 - [ ] La CI est verte
