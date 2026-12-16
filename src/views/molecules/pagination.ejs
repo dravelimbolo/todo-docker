@@ -1,0 +1,13 @@
+<% /* Molécule : la pagination. Paramètre : pagination { from, to, total, page, pageCount, previousHref, nextHref }. */ %>
+<nav class="pagination" aria-label="Pagination de la liste">
+  <p class="pagination-info">Tâches <%= pagination.from %> à <%= pagination.to %> sur <%= pagination.total %></p>
+  <div class="pagination-controls">
+    <% if (pagination.previousHref) { %>
+      <%- include('../atoms/button', { label: 'Page précédente', variant: 'secondary', size: 'md', icon: 'back', href: pagination.previousHref, type: null }) %>
+    <% } %>
+    <span class="pagination-page">Page <%= pagination.page %> sur <%= pagination.pageCount %></span>
+    <% if (pagination.nextHref) { %>
+      <%- include('../atoms/button', { label: 'Page suivante', variant: 'secondary', size: 'md', icon: null, href: pagination.nextHref, type: null }) %>
+    <% } %>
+  </div>
+</nav>

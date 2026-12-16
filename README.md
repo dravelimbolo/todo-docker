@@ -114,12 +114,12 @@ todo-docker/
 │   ├── models/                        # M : dépôt PostgreSQL · dépôt en mémoire pour les tests
 │   ├── views/                         # V : vues EJS en design atomique
 │   │   ├── atoms/                     #     bouton · étiquette · champ · icône
-│   │   ├── molecules/                 #     champ de formulaire · chiffre clé · onglets · lien de navigation
+│   │   ├── molecules/                 #     champ de formulaire · chiffre clé · onglets · pagination · lien de navigation
 │   │   ├── organisms/                 #     barre latérale · chiffres clés · tableau des tâches · formulaires
 │   │   ├── templates/                 #     gabarit du tableau de bord
 │   │   └── pages/                     #     tâches · modification · erreur
 │   ├── controllers/                   # C : lit la requête, choisit la réponse
-│   ├── services/                      # Règles du métier
+│   ├── services/                      # Règles du métier · découpage en pages
 │   ├── routes/                        # Adresse vers action du contrôleur
 │   ├── middlewares/                   # asyncHandler · gestion centralisée des erreurs
 │   └── public/                        # CSS par niveau (jetons, atomes, molécules, organismes, gabarits) · police Inter
@@ -202,6 +202,7 @@ Les tests vérifient les règles du métier avec un dépôt en mémoire : ils n'
 |---|---|---|---|
 | `GET` | `/todos` | | `200` tableau de bord : chiffres clés, formulaire d'ajout, liste |
 | `GET` | `/todos?filter=todo` · `?filter=done` | | `200` liste filtrée : à faire ou faites |
+| `GET` | `/todos?page=2` | | `200` page suivante de la liste, 5 tâches par page |
 | `POST` | `/todos` | `title` | `302` vers la liste · `400` titre invalide |
 | `GET` | `/todos/:id/edit` | | `200` formulaire de modification · `404` |
 | `POST` | `/todos/:id` | `title` | `302` vers la liste · `400` · `404` |
@@ -1024,7 +1025,7 @@ flowchart LR
 |---|---|---|---|
 | **Jetons** | Le nuancier et la règle graduée | | `src/public/css/tokens.css` |
 | **Atomes** | Les briques | `atoms/` : `button`, `badge`, `input`, `icon` | `atoms.css` |
-| **Molécules** | Un mur fait de quelques briques | `molecules/` : `form-field`, `stat`, `nav-item`, `filter-tabs`, `swatch` | `molecules.css` |
+| **Molécules** | Un mur fait de quelques briques | `molecules/` : `form-field`, `stat`, `nav-item`, `filter-tabs`, `pagination`, `swatch` | `molecules.css` |
 | **Organismes** | Une pièce de la maison | `organisms/` : `sidebar`, `page-header`, `stats`, `todo-add`, `todo-table`, `todo-edit-form` | `organisms.css` |
 | **Gabarits** | Le plan de la maison, sans les meubles | `templates/` : `dashboard-start`, `dashboard-end` | `templates.css` |
 | **Pages** | La maison meublée | `pages/` : `todos`, `todo-edit`, `error` | aucune |
@@ -1084,12 +1085,15 @@ Sur téléphone, la barre latérale devient une barre du haut et chaque ligne du
 | 9 | Aide « 120 caractères au maximum » sous le champ | Prévenir l'erreur plutôt que la signaler | Moins de titres refusés |
 | 10 | Message d'erreur sous le champ, avec icône et le mot « Erreur » | Erreur à côté du champ, qui dit quoi corriger | La correction se fait sans chercher |
 | 11 | Message adapté quand un filtre ne donne rien | Aucune impasse, toujours dire quoi faire | Un écran vide qui s'explique |
+| 12 | Pagination : 5 tâches par page, avec « Tâches 1 à 5 sur 12 » et « Page 1 sur 3 » | Ne pas surcharger un écran, dire où l'on se trouve | Une liste longue reste lisible, sans défilement sans fin |
+| 13 | Plus d'espace entre les blocs et dans les panneaux | L'espace vide communique : il sépare les groupes | Chaque bloc se distingue sans effort |
 
 ### Ce qui reste à faire
 
 - **Aucun test avec de vrais utilisateurs n'a été mené.** Les effets de la colonne de droite sont des effets attendus, pas des gains mesurés. Un test avec 3 à 5 apprenants, sur la tâche « ajoute une tâche, marque-la comme faite, puis supprime-la », reste à faire.
 - **La suppression est immédiate**, sans confirmation ni annulation. C'est acceptable pour un exercice, mais une application réelle devrait proposer d'annuler.
-- **Après une action, le filtre revient sur « Toutes ».** Garder le filtre en cours serait plus confortable.
+- **Après une action, le filtre revient sur « Toutes » et la liste sur la première page.** Garder le filtre et la page en cours serait plus confortable.
+- **La pagination se fait en mémoire** : l'application lit toutes les tâches puis en affiche 5. C'est suffisant pour une petite liste ; pour des milliers de tâches, il faudrait demander une seule page à la base avec `LIMIT` et `OFFSET`.
 - **Pas de mode sombre** : hors du périmètre de cette refonte.
 - Le texte agrandi à 200 % et la navigation au clavier ont été prévus dans le code (pas de hauteur fixe sur les textes, focus visible), mais pas vérifiés sur tous les navigateurs.
 
