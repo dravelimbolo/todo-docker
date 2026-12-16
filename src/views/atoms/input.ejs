@@ -1,0 +1,3 @@
+<% /* Atome : un champ de saisie. Paramètres : id, name, value, maxlength, describedby, invalid. */ %>
+<input class="input" id="<%= id %>" name="<%= name %>" type="text" value="<%= value %>" maxlength="<%= maxlength %>" required
+  aria-describedby="<%= describedby %>"<% if (invalid) { %> aria-invalid="true"<% } %>>

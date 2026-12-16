@@ -1,0 +1,66 @@
+/* Jetons de design : les seules valeurs autorisées dans le reste des feuilles de style. */
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Couleurs de la palette, chacune avec son rôle. */
+  --color-primary: #0a3c6e;         /* navigation, action principale, titres */
+  --color-primary-strong: #072c52;  /* survol de l'action principale */
+  --color-accent: #1783c1;          /* focus, barre d'avancement, onglet actif */
+  --color-text: #333333;            /* texte courant */
+  --color-surface: #ffffff;         /* panneaux, champs */
+
+  /* Nuances dérivées de la palette. */
+  --color-text-muted: #566270;      /* texte secondaire */
+  --color-bg: #f3f6fa;              /* fond de l'application */
+  --color-tint: #e6f1f9;            /* fond léger : étiquette, survol de ligne, piste */
+  --color-border: #d5dde6;          /* séparateurs */
+  --color-border-strong: #6a7b8e;   /* contour des champs et des boutons */
+  --color-on-primary: #ffffff;      /* texte sur la couleur principale */
+  --color-on-primary-muted: #d6e6f5;/* texte secondaire sur la couleur principale */
+
+  /* Couleur de statut, hors palette : erreur et suppression. */
+  --color-danger: #b3261e;
+
+  /* Espacements, en base 4. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Typographie. */
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --leading-xs: 16px;
+  --leading-sm: 20px;
+  --leading-md: 24px;
+  --leading-lg: 28px;
+  --leading-xl: 36px;
+
+  /* Formes et tailles. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --control-height: 40px;
+  --sidebar-width: 248px;
+  --content-width: 1120px;
+  --shadow-panel: 0 1px 2px rgba(10, 60, 110, 0.06);
+  --transition: 140ms ease-out;
+}
+
+/* Sur un écran tactile, les commandes grandissent pour être faciles à toucher. */
+@media (pointer: coarse) {
+  :root { --control-height: 48px; }
+}

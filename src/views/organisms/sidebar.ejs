@@ -1,0 +1,15 @@
+<% /* Organisme : la barre latérale. Paramètre : activeNav (todos, design-system, ou vide). */ %>
+<header class="sidebar">
+  <a class="sidebar-brand" href="/todos">
+    <span class="sidebar-logo"><%- include('../atoms/icon', { name: 'box' }) %></span>
+    <span class="sidebar-name">Todo Docker</span>
+  </a>
+  <nav aria-label="Navigation principale">
+    <p class="overline">Espace de travail</p>
+    <div class="sidebar-nav">
+      <%- include('../molecules/nav-item', { label: 'Tâches', href: '/todos', icon: 'list', active: activeNav === 'todos' }) %>
+      <%- include('../molecules/nav-item', { label: 'Système de design', href: '/design-system', icon: 'grid', active: activeNav === 'design-system' }) %>
+    </div>
+  </nav>
+  <p class="sidebar-foot">Un CRUD pour apprendre Docker.</p>
+</header>

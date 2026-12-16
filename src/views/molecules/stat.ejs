@@ -1,0 +1,9 @@
+<% /* Molécule : un chiffre clé. Paramètres : label, value, hint, percent (null s'il n'y a pas de barre). */ %>
+<div class="stat">
+  <dt class="overline"><%= label %></dt>
+  <dd class="stat-value"><%= value %></dd>
+  <dd class="stat-hint"><%= hint %></dd>
+  <% if (percent !== null) { %>
+    <dd class="progress" aria-hidden="true"><span class="progress-fill" style="width: <%= percent %>%"></span></dd>
+  <% } %>
+</div>

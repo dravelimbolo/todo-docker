@@ -1,0 +1,2 @@
+<% /* Atome : une étiquette d'état. Paramètres : label, tone (todo, done). */ %>
+<span class="badge badge-<%= tone %>"><% if (tone === 'done') { %><%- include('icon', { name: 'check' }) %><% } %><%= label %></span>
