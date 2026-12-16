@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  tests:
+    name: Tests unitaires
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Vérification de la syntaxe de tous les fichiers source
+      - run: find src -name '*.js' -exec node --check {} \;
+      - run: npm test
+
+  docker:
+    name: Docker Compose et CRUD de bout en bout
+    runs-on: ubuntu-latest
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire et démarrer les conteneurs
+        run: docker compose up --build --detach --wait
+      - name: Vérifier le CRUD
+        run: |
+          set -e
+          URL=http://localhost:3000
+          curl -sf --retry 10 --retry-connrefused --retry-delay 1 $URL/health
+          test "$(curl -s -o /dev/null -w '%{http_code}' -d 'title=Tache de la CI' $URL/todos)" = "302"
+          curl -sf $URL/todos | grep -q 'Tache de la CI'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -d 'title=' $URL/todos)" = "400"
+          test "$(curl -s -o /dev/null -w '%{http_code}' $URL/todos/9999/edit)" = "404"
+      - name: Afficher les journaux en cas d'échec
+        if: failure()
+        run: docker compose logs
+      - name: Arrêter les conteneurs
+        if: always()
+        run: docker compose down --volumes
