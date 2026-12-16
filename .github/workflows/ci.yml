@@ -33,7 +33,7 @@ jobs:
         run: |
           set -e
           URL=http://localhost:3000
-          curl -sf --retry 10 --retry-connrefused --retry-delay 1 $URL/health
+          curl -sf --retry 10 --retry-all-errors --retry-delay 1 $URL/health
           test "$(curl -s -o /dev/null -w '%{http_code}' -d 'title=Tache de la CI' $URL/todos)" = "302"
           curl -sf $URL/todos | grep -q 'Tache de la CI'
           test "$(curl -s -o /dev/null -w '%{http_code}' -d 'title=' $URL/todos)" = "400"
