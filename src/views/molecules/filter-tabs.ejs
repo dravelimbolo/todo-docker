@@ -1,0 +1,6 @@
+<% /* Molécule : des onglets de filtre avec leur compteur. Paramètres : label (pour les lecteurs d'écran), items [{ label, href, count, active }]. */ %>
+<nav class="tabs" aria-label="<%= label %>">
+  <% items.forEach((item) => { %>
+    <a class="tab" href="<%= item.href %>"<% if (item.active) { %> aria-current="true"<% } %>><span><%= item.label %></span><span class="tab-count"><%= item.count %></span></a>
+  <% }) %>
+</nav>

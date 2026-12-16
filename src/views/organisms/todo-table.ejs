@@ -1,0 +1,44 @@
+<% /* Organisme : la liste des tâches, avec ses filtres. Paramètres : todos, filters, emptyMessage. */ %>
+<section class="panel" aria-labelledby="list-title">
+  <div class="panel-head">
+    <h2 id="list-title" class="panel-title">Liste des tâches</h2>
+  </div>
+  <div class="panel-tabs">
+    <%- include('../molecules/filter-tabs', { label: 'Filtrer les tâches', items: filters }) %>
+  </div>
+
+  <% if (todos.length === 0) { %>
+    <p class="panel-empty"><%= emptyMessage %></p>
+  <% } else { %>
+    <table class="todo-table">
+      <thead>
+        <tr>
+          <th scope="col" class="overline">Tâche</th>
+          <th scope="col" class="overline">État</th>
+          <th scope="col" class="overline">Créée le</th>
+          <th scope="col" class="overline todo-col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% todos.forEach((todo) => { %>
+          <tr class="<%= todo.done ? 'is-done' : '' %>">
+            <td class="todo-title"><%= todo.title %></td>
+            <td><%- include('../atoms/badge', { label: todo.done ? 'Faite' : 'À faire', tone: todo.done ? 'done' : 'todo' }) %></td>
+            <td class="todo-date"><%= todo.createdLabel %></td>
+            <td>
+              <div class="todo-actions">
+                <form method="post" action="/todos/<%= todo.id %>/toggle">
+                  <%- include('../atoms/button', { label: todo.done ? 'Remettre à faire' : 'Marquer faite', variant: 'ghost', size: 'sm', icon: todo.done ? 'undo' : 'check', href: null, type: 'submit' }) %>
+                </form>
+                <%- include('../atoms/button', { label: 'Modifier', variant: 'ghost', size: 'sm', icon: 'pencil', href: '/todos/' + todo.id + '/edit', type: null }) %>
+                <form method="post" action="/todos/<%= todo.id %>/delete">
+                  <%- include('../atoms/button', { label: 'Supprimer', variant: 'danger', size: 'sm', icon: 'trash', href: null, type: 'submit' }) %>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>

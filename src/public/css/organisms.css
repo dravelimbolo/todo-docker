@@ -1,0 +1,92 @@
+/* Organismes : des sections complètes de l'interface. */
+
+/* ---- Barre latérale ---- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-4);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.sidebar :focus-visible { outline-color: var(--color-on-primary); }
+.sidebar-brand { display: flex; align-items: center; gap: var(--space-3); color: var(--color-on-primary); text-decoration: none; }
+.sidebar-logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--color-on-primary);
+  color: var(--color-primary);
+}
+.sidebar-logo .icon { width: 20px; height: 20px; stroke-width: 2; }
+.sidebar-name { font-size: var(--text-md); line-height: var(--leading-md); font-weight: 700; letter-spacing: -0.01em; }
+.sidebar-nav { display: flex; flex-direction: column; gap: var(--space-1); }
+.sidebar .overline { margin-bottom: var(--space-2); color: var(--color-on-primary-muted); }
+.sidebar-foot { display: none; color: var(--color-on-primary-muted); font-size: var(--text-xs); line-height: var(--leading-xs); }
+
+/* ---- En-tête de page ---- */
+.page-header { display: flex; flex-direction: column; gap: var(--space-1); }
+.page-title { color: var(--color-primary); font-size: var(--text-xl); line-height: var(--leading-xl); font-weight: 700; letter-spacing: -0.02em; }
+.page-subtitle { color: var(--color-text-muted); }
+
+/* ---- Rangée de chiffres clés ---- */
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+
+/* ---- Panneau ---- */
+.panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+.panel-head { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4); border-bottom: 1px solid var(--color-border); }
+.panel-title { font-size: var(--text-md); line-height: var(--leading-md); font-weight: 700; }
+.panel-body { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); }
+.panel-tabs { padding: 0 var(--space-2); border-bottom: 1px solid var(--color-border); }
+.panel-empty { padding: var(--space-8) var(--space-4); color: var(--color-text-muted); text-align: center; }
+.panel-narrow { max-width: 560px; }
+
+/* ---- Formulaire d'ajout : le champ et son bouton sur une ligne ---- */
+.todo-add { display: flex; flex-direction: column; gap: var(--space-3); }
+.form-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* ---- Tableau des tâches ---- */
+.todo-table th {
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+  text-align: left;
+}
+.todo-table td { padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+.todo-table tbody tr:last-child td { border-bottom: 0; }
+.todo-table tbody tr { transition: background-color var(--transition); }
+.todo-table tbody tr:hover { background: var(--color-bg); }
+.todo-title { font-weight: 600; overflow-wrap: anywhere; }
+.todo-date { color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.todo-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1); }
+.todo-col-actions { text-align: right; }
+.is-done .todo-title { color: var(--color-text-muted); font-weight: 500; text-decoration: line-through; }
+
+/* Sur petit écran, chaque ligne du tableau devient un bloc. */
+@media (max-width: 719px) {
+  .todo-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .todo-table, .todo-table tbody, .todo-table tr, .todo-table td { display: block; }
+  .todo-table tr { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); }
+  .todo-table tbody tr:last-child { border-bottom: 0; }
+  .todo-table td { padding: 0; border: 0; }
+  .todo-table td + td { margin-top: var(--space-2); }
+  /* Les boutons de ligne n'ont pas de contour : on les recale sur le bord gauche du texte. */
+  .todo-actions { justify-content: flex-start; margin-left: calc(-1 * var(--space-3)); }
+  .todo-date::before { content: "Créée le "; }
+}
+
+/* ---- Page du système de design ---- */
+.ds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-4); }
+.ds-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.ds-space { display: flex; align-items: center; gap: var(--space-3); }
+.ds-space-bar { height: 12px; border-radius: 2px; background: var(--color-accent); }
+.ds-type-xl { font-size: var(--text-xl); line-height: var(--leading-xl); font-weight: 700; letter-spacing: -0.02em; }
+.ds-type-lg { font-size: var(--text-lg); line-height: var(--leading-lg); font-weight: 700; }
+.ds-type-md { font-size: var(--text-md); line-height: var(--leading-md); }

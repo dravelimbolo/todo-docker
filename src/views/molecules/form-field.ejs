@@ -1,0 +1,9 @@
+<% /* Molécule : libellé, champ, aide et message d'erreur. Paramètres : id, name, label, value, maxlength, help, error. */ %>
+<div class="field">
+  <label class="label" for="<%= id %>"><%= label %></label>
+  <%- include('../atoms/input', { id, name, value, maxlength, describedby: error ? `${id}-help ${id}-error` : `${id}-help`, invalid: Boolean(error) }) %>
+  <p id="<%= id %>-help" class="help"><%= help %></p>
+  <% if (error) { %>
+    <p id="<%= id %>-error" class="error-text"><%- include('../atoms/icon', { name: 'alert' }) %><span>Erreur : <%= error %></span></p>
+  <% } %>
+</div>
