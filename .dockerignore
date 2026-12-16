@@ -1,0 +1,7 @@
+# Ce qui ne doit pas entrer dans l'image.
+node_modules
+.git
+.env
+test
+README.md
+docker-compose.yml
